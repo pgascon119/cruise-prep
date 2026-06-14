@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cruise Prep">
+<title>Cruise Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080808;
+  --card: #111;
+  --card2: #161616;
+  --border: #1e1e1e;
+  --border2: #2a2a2a;
+  --accent: #e8ff47;
+  --orange: #ff6b35;
+  --purple: #a78bfa;
+  --green: #4ade80;
+  --blue: #60a5fa;
+  --pink: #f9a8d4;
+  --text: #f0f0f0;
+  --muted: #555;
+  --dim: #333;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overscroll-behavior: none;
+}
+input, button, textarea { font-family: 'DM Sans', sans-serif; }
+
+/* ── NAV ── */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(8,8,8,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px 0 8px;
+  background: none; border: none; color: var(--muted); cursor: pointer;
+  font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase;
+  transition: color 0.2s; gap: 4px;
+}
+.nav-btn .icon { font-size: 20px; }
+.nav-btn.active { color: var(--accent); }
+
+/* ── PAGES ── */
+.page {
+  position: fixed; inset: 0; bottom: calc(60px + var(--safe-bottom));
+  overflow-y: auto; overflow-x: hidden;
+  padding: 20px 16px 24px;
+  display: none;
+  -webkit-overflow-scrolling: touch;
+}
+.page.active { display: block; }
+
+/* ── SHARED ── */
+.bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 1.5px; }
+.mono { font-family: 'DM Mono', monospace; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.section-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+
+.check-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.check-row:last-child { border-bottom: none; }
+
+.check-btn {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--border2);
+  background: transparent; color: transparent;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s;
+}
+.check-btn.done { background: var(--green); border-color: var(--green); color: #000; }
+
+.pill-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.pill {
+  flex: 1; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 6px; text-align: center;
+}
+.pill-val { font-family: 'DM Mono', monospace; font-size: 17px; font-weight: 500; }
+.pill-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+
+.bar-wrap { height: 5px; background: var(--border); border-radius: 100px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 100px; transition: width 0.5s cubic-bezier(.34,1.56,.64,1); }
+
+/* ── HOME ── */
+.header-block { margin-bottom: 18px; padding-top: 4px; }
+.greeting { font-size: 11px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+.name { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: var(--accent); letter-spacing: 2px; line-height: 1; }
+
+.countdown-ring {
+  background: var(--accent); color: #000;
+  border-radius: 100px; padding: 8px 16px;
+  font-family: 'DM Mono', monospace; font-size: 11px; text-align: center; line-height: 1.4;
+}
+.countdown-num { font-size: 32px; font-weight: 500; line-height: 1; display: block; }
+
+.today-strip {
+  position: relative; overflow: hidden;
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; margin-bottom: 12px;
+}
+.today-strip::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent);
+}
+
+.week-row { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; margin-bottom: 14px; }
+.week-day {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 3px; text-align: center;
+}
+.week-day.today { border-color: var(--accent); background: rgba(232,255,71,0.07); }
+.wd-label { font-size: 9px; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
+.wd-emoji { font-size: 15px; }
+.wd-type { font-size: 8px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+.week-day.today .wd-type { color: var(--accent); }
+
+.task-icon-box {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+}
+
+.tip-card {
+  background: linear-gradient(135deg, rgba(232,255,71,0.04), rgba(255,107,53,0.04));
+  border: 1px solid rgba(232,255,71,0.1);
+  border-radius: 14px; padding: 13px 15px; margin-bottom: 12px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.tip-icon { font-size: 20px; flex-shrink: 0; }
+.tip-text { font-size: 13px; line-height: 1.6; color: #aaa; }
+
+/* ── CALORIES ── */
+.big-cal { font-family: 'Bebas Neue', sans-serif; font-size: 54px; letter-spacing: 1px; line-height: 1; }
+.ai-input {
+  width: 100%; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; color: var(--text); font-size: 14px; outline: none;
+  transition: border-color 0.2s;
+}
+.ai-input:focus { border-color: var(--accent); }
+.ai-btn {
+  background: var(--accent); color: #000; border: none;
+  border-radius: 12px; padding: 12px 18px;
+  font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+  transition: opacity 0.2s; flex-shrink: 0;
+}
+.ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ai-result {
+  background: var(--card2); border: 1px solid var(--border2);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px; padding: 14px; margin-top: 10px; display: none;
+}
+.ai-result.show { display: block; animation: fadeUp 0.3s ease; }
+.add-btn {
+  margin-top: 10px; background: transparent;
+  border: 1px solid var(--accent); color: var(--accent);
+  border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.photo-btn {
+  width: 100%; background: var(--card2); border: 1px dashed var(--border2);
+  border-radius: 12px; padding: 12px; color: var(--muted); font-size: 13px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 8px; transition: all 0.2s;
+}
+.food-row {
+  display: flex; align-items: center; padding: 9px 0;
+  border-bottom: 1px solid var(--border); gap: 10px;
+}
+.food-row:last-child { border-bottom: none; }
+.del-btn { background: none; border: none; color: var(--dim); font-size: 20px; cursor: pointer; line-height: 1; padding: 0 2px; }
+
+/* ── CHECKLIST ── */
+.meal-header {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; margin-top: 16px;
+}
+.meal-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px; }
+.meal-time { font-size: 11px; color: var(--muted); }
+.meal-card { border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--border); margin-bottom: 4px; }
+.meal-body { border-left-width: 3px; border-left-style: solid; padding: 2px 14px 2px 13px; }
+.meal-note { padding: 7px 14px; border-top: 1px solid var(--border); background: #0e0e0e; font-size: 11px; color: var(--muted); }
+.item-name { font-size: 14px; transition: opacity 0.2s; }
+.item-name.done { opacity: 0.3; text-decoration: line-through; }
+.item-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.routine-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── WATER ── */
+.water-cups { display: flex; gap: 7px; flex-wrap: wrap; flex: 1; }
+.wcup { font-size: 24px; cursor: pointer; transition: all 0.15s; opacity: 0.18; filter: grayscale(1); }
+.wcup.on { opacity: 1; filter: none; transform: scale(1.1); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes popIn { 0% { transform:scale(0.85); } 60% { transform:scale(1.1); } 100% { transform:scale(1); } }
+.pop { animation: popIn 0.22s ease; }
+
+/* ── PHOTO PREVIEW ── */
+.photo-preview { width: 100%; border-radius: 10px; margin-bottom: 8px; max-height: 180px; object-fit: cover; display: none; }
+
+/* ── SCROLLBAR HIDE ── */
+.page::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1: HOME / TODAY
+══════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;" class="header-block">
+    <div>
+      <div class="greeting">Good morning</div>
+      <div class="name">PHILLIPE</div>
+    </div>
+    <div class="countdown-ring">
+      <span class="countdown-num" id="days-left">—</span>
+      days to<br>cruise 🛳️
+    </div>
+  </div>
+
+  <!-- WEEK STRIP -->
+  <div class="week-row" id="week-row"></div>
+
+  <!-- TODAY CARD -->
+  <div class="today-strip">
+    <div style="font-size:10px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:3px">Today's Plan</div>
+    <div class="bebas" style="font-size:20px;margin-bottom:14px;" id="today-date">—</div>
+    <div id="task-list"></div>
+  </div>
+
+  <!-- TIP -->
+  <div id="tip-box"></div>
+
+  <!-- WATER -->
+  <div class="section-label">HYDRATION</div>
+  <div class="card" style="display:flex;align-items:center;gap:12px;">
+    <div class="water-cups" id="water-cups"></div>
+    <div style="text-align:right;min-width:52px;">
+      <div class="mono" style="font-size:24px;color:var(--blue);" id="water-count">0</div>
+      <div style="font-size:10px;color:var(--muted);">/ 8 glasses</div>
+    </div>
+  </div>
+
+  <!-- ROUTINE PROGRESS -->
+  <div class="section-label">ROUTINE</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:14px;font-weight:600;" id="routine-label">0 / 7 done</div>
+      <div style="font-size:12px;color:var(--muted);" id="routine-pct">0%</div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="routine-bar" style="width:0%;background:var(--accent);"></div></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2: CALORIES
+══════════════════════════════════════════════ -->
+<div class="page" id="page-cals">
+  <div class="bebas" style="font-size:13px;letter-spacing:2px;color:var(--muted);margin-bottom:4px;padding-top:4px;">CALORIE TRACKER</div>
+
+  <!-- Big number -->
+  <div class="card" style="margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+      <div class="big-cal" id="cal-display" style="color:var(--accent);">0</div>
+      <div style="font-size:12px;color:var(--muted);">/ <span style="color:var(--accent);">1,900</span> kcal</div>
+    </div>
+    <div class="bar-wrap" style="margin-bottom:14px;"><div class="bar-fill" id="cal-bar" style="width:0%;background:var(--accent);"></div></div>
+
+    <div class="pill-row">
+      <div class="pill"><div class="pill-val" id="p-protein" style="color:var(--accent);">0g</div><div class="pill-label">Protein<br><span style="color:var(--dim);">/150g</span></div></div>
+      <div class="pill"><div class="pill-val" id="p-carbs" style="color:var(--orange);">0g</div><div class="pill-label">Carbs</div></div>
+      <div class="pill"><div class="pill-val" id="p-fat" style="color:var(--purple);">0g</div><div class="pill-label">Fat</div></div>
+    </div>
+  </div>
+
+  <!-- Food log -->
+  <div id="food-log-wrap" class="card" style="padding:10px 14px;display:none;"></div>
+
+  <!-- Photo -->
+  <button class="photo-btn" onclick="document.getElementById('photo-in').click()">📸 Photo of your meal</button>
+  <input type="file" id="photo-in" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+  <img id="photo-prev" class="photo-preview">
+
+  <!-- Text input -->
+  <div style="display:flex;gap:8px;margin-bottom:6px;">
+    <input class="ai-input" id="food-in" type="text" placeholder="e.g. grilled chicken, rice, salad…" onkeydown="if(event.key==='Enter')logFood()">
+    <button class="ai-btn" id="log-btn" onclick="logFood()">Log</button>
+  </div>
+  <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px;">Describe your meal or take a photo — AI estimates instantly</div>
+
+  <!-- AI result -->
+  <div class="ai-result" id="ai-result">
+    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:600;">🤖 AI Analysis</div>
+    <div id="ai-result-body"></div>
+    <button class="add-btn" id="add-entry-btn" onclick="addEntry()" style="display:none;">+ Add to log</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 3: CHECKLIST
+══════════════════════════════════════════════ -->
+<div class="page" id="page-check">
+  <div class="bebas" style="font-size:13px;letter-spacing:2px;color:var(--muted);margin-bottom:2px;padding-top:4px;">DAILY CHECKLIST</div>
+  <div style="font-size:11px;color:var(--dim);margin-bottom:14px;" id="check-date-label">—</div>
+
+  <!-- Progress summary -->
+  <div class="card" style="margin-bottom:4px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-size:13px;" id="check-progress-label">0 / 0 items done</div>
+      <div style="font-size:12px;color:var(--accent);" id="check-protein-label">0g protein</div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="check-bar" style="width:0%;background:var(--accent);"></div></div>
+  </div>
+
+  <!-- ROUTINE -->
+  <div class="section-label" style="margin-top:14px;">DAILY ROUTINE</div>
+  <div class="card" style="padding:2px 14px;" id="routine-list"></div>
+
+  <!-- MEALS -->
+  <div id="meal-list"></div>
+
+  <!-- Reset -->
+  <div style="text-align:center;margin-top:20px;">
+    <button onclick="resetChecklist()" style="background:none;border:1px solid var(--border2);color:var(--muted);border-radius:100px;padding:8px 20px;font-size:12px;cursor:pointer;">Reset today</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 4: PLAN
+══════════════════════════════════════════════ -->
+<div class="page" id="page-plan">
+  <div class="bebas" style="font-size:13px;letter-spacing:2px;color:var(--muted);margin-bottom:14px;padding-top:4px;">CRUISE PREP PLAN</div>
+
+  <!-- Timeline -->
+  <div class="card" style="background:linear-gradient(135deg,rgba(232,255,71,0.05),rgba(255,107,53,0.05));border-color:rgba(232,255,71,0.12);margin-bottom:12px;">
+    <div class="bebas" style="font-size:22px;color:var(--accent);margin-bottom:10px;">THE GOAL 🛳️</div>
+    <div style="font-size:13px;color:#aaa;line-height:1.7;">
+      <div>📍 <strong style="color:var(--text);">July 3rd:</strong> Cruise departs</div>
+      <div>📍 <strong style="color:var(--text);">~June 27:</strong> Key West weekend</div>
+      <div>📍 <strong style="color:var(--text);">This week:</strong> Lock in the routine</div>
+    </div>
+  </div>
+
+  <!-- Supplements -->
+  <div class="bebas" style="font-size:18px;color:var(--muted);margin-bottom:8px;letter-spacing:1.5px;">SUPPLEMENTS</div>
+  <div id="supps-list"></div>
+
+  <!-- Drink guide -->
+  <div class="bebas" style="font-size:18px;color:var(--muted);margin:16px 0 8px;letter-spacing:1.5px;">KEY WEST DRINKS</div>
+  <div class="card">
+    <div style="font-size:13px;line-height:1.8;color:#bbb;">
+      <div>✅ <strong style="color:var(--text);">Tequila/vodka + soda water + lime</strong> — ~70 cal</div>
+      <div>✅ <strong style="color:var(--text);">Tequila shots (blanco)</strong> — ~65 cal each</div>
+      <div>✅ <strong style="color:var(--text);">Michelob Ultra / Corona Premier</strong> — ~95 cal</div>
+      <div>✅ <strong style="color:var(--text);">White Claw / High Noon</strong> — ~100 cal</div>
+      <div style="margin-top:8px;">❌ Frozen drinks — 400–600 cal each</div>
+      <div>❌ Margarita mix / juice mixers</div>
+      <div>❌ Voodoo Ranger IPA — 210 cal, 18g carbs</div>
+    </div>
+  </div>
+
+  <!-- Fasting -->
+  <div class="bebas" style="font-size:18px;color:var(--muted);margin:16px 0 8px;letter-spacing:1.5px;">24-HR FAST (MONDAYS)</div>
+  <div class="card">
+    <div style="font-size:13px;line-height:1.8;color:#bbb;">
+      <div>✅ Water — drink constantly</div>
+      <div>✅ Black coffee</div>
+      <div>✅ Plain matcha (hot water only)</div>
+      <div>✅ Zero sugar electrolytes (LMNT)</div>
+      <div style="margin-top:8px;">❌ Anything with calories</div>
+      <div>❌ Milk, sweetener, flavored drinks</div>
+      <div>❌ Açaí bowls — breaks fast immediately</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     BOTTOM NAV
+══════════════════════════════════════════════ -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('home',this)"><span class="icon">🏠</span>Today</button>
+  <button class="nav-btn" onclick="showPage('cals',this)"><span class="icon">🔥</span>Calories</button>
+  <button class="nav-btn" onclick="showPage('check',this)"><span class="icon">✅</span>Checklist</button>
+  <button class="nav-btn" onclick="showPage('plan',this)"><span class="icon">📋</span>Plan</button>
+</nav>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const CRUISE = new Date('2025-07-03');
+const GOAL_CALS = 1900, GOAL_PROTEIN = 150;
+
+const SCHEDULE = {
+  0:{label:'Active Recovery',emoji:'🚶',tasks:[
+    {icon:'🚶',type:'cardio',t:'30 min walk',s:'Easy pace — active recovery'},
+    {icon:'🥗',type:'diet',t:'High protein day',s:'Target 150g protein, low carb'},
+  ],tip:{i:'💤',t:'Rest & recover. A 30-min walk burns ~120 cal and keeps your metabolism going without taxing your muscles.'}},
+  1:{label:'Rest + Class',emoji:'📚',tasks:[
+    {icon:'🌅',type:'cardio',t:'20 min fasted walk',s:'Before work — 6:30–7am'},
+    {icon:'🧠',type:'rest',t:'Law class 5:15–7:15pm',s:'Rest day for muscles'},
+    {icon:'🧂',type:'diet',t:'Low sodium today',s:'Cuts visible bloat fast'},
+  ],tip:{i:'🧂',t:'Cutting sodium today shows results within 48 hours. Avoid sauces, deli meats, anything processed.'}},
+  2:{label:'Push Day',emoji:'💪',tasks:[
+    {icon:'🌅',type:'cardio',t:'20 min fasted walk',s:'Before work — 6:30–7am'},
+    {icon:'🏋️',type:'lift',t:'Push — Chest / Shoulders / Tris',s:'After work 5:15pm+'},
+    {icon:'🍗',type:'diet',t:'High protein post-workout',s:'Eat within 45 min of finishing'},
+  ],tip:{i:'🏋️',t:'Push focus: bench, incline DB, shoulder press, lateral raises, tricep pushdowns. Keep rest to 60 sec.'}},
+  3:{label:'Rest + Class',emoji:'📚',tasks:[
+    {icon:'🌅',type:'cardio',t:'20 min fasted walk',s:'Before work — 6:30–7am'},
+    {icon:'🧠',type:'rest',t:'Law class 5:15–7:15pm',s:'Rest day for muscles'},
+    {icon:'💧',type:'diet',t:'Drink 3L water today',s:'Flush sodium, reduce bloat'},
+  ],tip:{i:'⚡',t:'Active rest day. Muscles rebuilding from Tuesday. The fasted walk keeps fat burning without interfering.'}},
+  4:{label:'Pull Day',emoji:'🔥',tasks:[
+    {icon:'🌅',type:'cardio',t:'20 min fasted walk',s:'Before work — 6:30–7am'},
+    {icon:'🏋️',type:'lift',t:'Pull — Back / Biceps',s:'After work 5:15pm+'},
+    {icon:'🍗',type:'diet',t:'High protein post-workout',s:'Chicken, rice, veggies'},
+  ],tip:{i:'🏋️',t:'Pull focus: pull-ups, lat pulldown, bent rows, seated rows, face pulls, curls. Builds the V-taper.'}},
+  5:{label:'Legs + Cardio',emoji:'🦵',tasks:[
+    {icon:'🌅',type:'cardio',t:'20 min fasted walk',s:'Before work — 6:30–7am'},
+    {icon:'🏋️',type:'lift',t:'Legs + Core',s:'After work — squats, lunges, abs'},
+    {icon:'🥗',type:'diet',t:'Lower carb tonight',s:'Especially if going out this weekend'},
+  ],tip:{i:'🧠',t:"Don't skip legs. They release the most testosterone and growth hormone — helps your whole body look leaner."}},
+  6:{label:'Full Body',emoji:'🔥',tasks:[
+    {icon:'🏋️',type:'lift',t:'Full Body Lift',s:'Morning — compound movements'},
+    {icon:'🏃',type:'cardio',t:'40 min cardio',s:'Run, bike, swim — whatever is fun'},
+    {icon:'🍗',type:'diet',t:'Meal prep for the week',s:'Cook chicken/rice in bulk'},
+  ],tip:{i:'🌊',t:"Make it fun. Swimming in the Keys counts as cardio. The more you enjoy it, the more consistent you'll be."}}
+};
+
+const TYPE_BG = {lift:'rgba(232,255,71,0.1)',cardio:'rgba(255,107,53,0.1)',diet:'rgba(74,222,128,0.1)',rest:'rgba(255,255,255,0.04)'};
+const TYPE_BD = {lift:'rgba(232,255,71,0.2)',cardio:'rgba(255,107,53,0.2)',diet:'rgba(74,222,128,0.2)',rest:'rgba(255,255,255,0.06)'};
+
+const ROUTINE = [
+  {id:'r1',emoji:'🌅',t:'20 min fasted walk before work',cat:'cardio',color:'#ff6b35'},
+  {id:'r2',emoji:'💧',t:'Drink 3L water today',cat:'hydration',color:'#60a5fa'},
+  {id:'r3',emoji:'🧴',t:'Apply back cream — morning',cat:'body',color:'#f9a8d4'},
+  {id:'r4',emoji:'🧴',t:'Apply back cream — night',cat:'body',color:'#f9a8d4'},
+  {id:'r5',emoji:'🧂',t:'Keep sodium low — no processed food',cat:'diet',color:'#4ade80'},
+  {id:'r6',emoji:'📵',t:'No eating after 8pm',cat:'diet',color:'#4ade80'},
+  {id:'r7',emoji:'😴',t:'In bed by 11pm',cat:'recovery',color:'#a78bfa'},
+];
+
+const MEALS = [
+  {id:'breakfast',label:'Breakfast',emoji:'🌅',time:'7–8am',color:'#e8ff47',items:[
+    {id:'b1',t:'4 eggs (scrambled or boiled)',p:24,c:280,carbs:0},
+    {id:'b2',t:'½ cup oats or 1 slice whole grain toast',p:5,c:150,carbs:27},
+    {id:'b3',t:'1 cup Greek yogurt plain 0% fat',p:17,c:100,carbs:6},
+    {id:'b4',t:'Black coffee or plain matcha',p:0,c:5,carbs:0},
+  ],note:'~46g protein · ~535 cal · light carbs from oats only'},
+  {id:'lunch',label:'Lunch',emoji:'☀️',time:'12–1pm',color:'#ff6b35',items:[
+    {id:'l1',t:'6oz grilled chicken breast',p:42,c:185,carbs:0},
+    {id:'l2',t:'½ cup white rice or sweet potato',p:3,c:130,carbs:28},
+    {id:'l3',t:'Large handful greens (spinach/arugula)',p:2,c:20,carbs:3},
+    {id:'l4',t:'Olive oil + lemon dressing (1 tbsp)',p:0,c:120,carbs:0},
+  ],note:'~47g protein · ~455 cal · one clean carb source'},
+  {id:'dinner',label:'Dinner',emoji:'🌙',time:'6–7pm',color:'#a78bfa',items:[
+    {id:'d1',t:'6oz salmon, tilapia, or lean ground beef',p:40,c:220,carbs:0},
+    {id:'d2',t:'2 cups broccoli, asparagus, or zucchini',p:5,c:60,carbs:12},
+    {id:'d3',t:'½ cup rice (skip if not training today)',p:2,c:100,carbs:22},
+    {id:'d4',t:'No eating after 8pm',p:0,c:0,carbs:0},
+  ],note:'~47g protein · ~380 cal · go low/no carb on rest days'},
+  {id:'snacks',label:'Snacks (if needed)',emoji:'⚡',time:'Only if under 130g by 5pm',color:'#4ade80',items:[
+    {id:'s1',t:'Protein shake or 1 can tuna (30g protein)',p:30,c:140,carbs:2},
+    {id:'s2',t:'String cheese + handful almonds',p:10,c:180,carbs:3},
+    {id:'s3',t:'½ cup cottage cheese',p:14,c:90,carbs:4},
+  ],note:'Use to top up protein — not for extra calories'},
+];
+
+const SUPPS = [
+  {name:'Creatine Monohydrate',dose:'5g daily',note:'Most researched supplement. Fuller muscles, more strength.',color:'#e8ff47',must:true},
+  {name:'Whey Protein (Isolate)',dose:'1–2 scoops/day',note:'ON Gold Standard or Ghost. Use to hit 150g protein.',color:'#e8ff47',must:true},
+  {name:'Vitamin D3',dose:'2,000–5,000 IU daily',note:'With food. Low D3 tanks testosterone and energy.',color:'#e8ff47',must:true},
+  {name:'Magnesium Glycinate',dose:'300–400mg before bed',note:'Deeper sleep, faster recovery. NOT magnesium oxide.',color:'#ff6b35',must:false},
+  {name:'Fish Oil (Omega-3)',dose:'2–3g daily with food',note:'Reduces inflammation, assists fat loss.',color:'#ff6b35',must:false},
+  {name:'Dandelion Root',dose:'Tea or capsule daily',note:'Natural diuretic — reduces facial/body puffiness.',color:'#60a5fa',must:false},
+  {name:'Electrolytes (LMNT Zero Sugar)',dose:'On fast days & after cardio',note:'Prevents dizzy/headache during fast.',color:'#4ade80',must:false},
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let foodLog = [], waterCount = 0, checked = new Set(), pending = null;
+
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('cp_' + todayKey()) || '{}');
+    foodLog = d.foodLog || [];
+    waterCount = d.water || 0;
+    checked = new Set(d.checked || []);
+  } catch(e) {}
+}
+
+function save() {
+  localStorage.setItem('cp_' + todayKey(), JSON.stringify({foodLog, water: waterCount, checked: [...checked]}));
+}
+
+// ─── NAV ───────────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'check') renderChecklist();
+  if (id === 'cals') renderCals();
+  if (id === 'home') renderHome();
+}
+
+// ─── HOME ──────────────────────────────────────────────────────────────────
+function renderHome() {
+  const now = new Date();
+  const dow = now.getDay();
+  const s = SCHEDULE[dow];
+
+  // Countdown
+  const diff = Math.ceil((CRUISE - now) / 86400000);
+  document.getElementById('days-left').textContent = diff > 0 ? diff : '🎉';
+
+  // Date
+  document.getElementById('today-date').textContent = now.toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'});
+
+  // Week row
+  const wr = document.getElementById('week-row');
+  wr.innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i) => `
+    <div class="week-day${i===dow?' today':''}">
+      <div class="wd-label">${d}</div>
+      <div class="wd-emoji">${SCHEDULE[i].emoji}</div>
+      <div class="wd-type">${SCHEDULE[i].label.split(' ')[0]}</div>
+    </div>`).join('');
+
+  // Tasks
+  const tl = document.getElementById('task-list');
+  tl.innerHTML = s.tasks.map((t,i) => {
+    const done = checked.has('task_'+i);
+    return `<div class="check-row">
+      <div class="task-icon-box" style="background:${TYPE_BG[t.type]};border:1px solid ${TYPE_BD[t.type]}">${t.icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:600;${done?'opacity:0.3;text-decoration:line-through':''}">${t.t}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px;">${t.s}</div>
+      </div>
+      <button class="check-btn${done?' done':''}" onclick="toggleTask(${i})" id="taskbtn_${i}">✓</button>
+    </div>`;
+  }).join('');
+
+  // Tip
+  document.getElementById('tip-box').innerHTML = `<div class="tip-card"><div class="tip-icon">${s.tip.i}</div><div class="tip-text">${s.tip.t}</div></div>`;
+
+  // Water
+  renderWater();
+
+  // Routine bar
+  const done = ROUTINE.filter(r => checked.has(r.id)).length;
+  const pct = Math.round((done / ROUTINE.length) * 100);
+  document.getElementById('routine-label').textContent = `${done} / ${ROUTINE.length} done`;
+  document.getElementById('routine-pct').textContent = pct + '%';
+  document.getElementById('routine-bar').style.width = pct + '%';
+}
+
+function toggleTask(i) {
+  const id = 'task_'+i;
+  checked.has(id) ? checked.delete(id) : checked.add(id);
+  save(); renderHome();
+}
+
+function renderWater() {
+  const wc = document.getElementById('water-cups');
+  wc.innerHTML = Array.from({length:8},(_,i) => `<div class="wcup${i<waterCount?' on':''}" onclick="setWater(${i})" id="wcup_${i}">💧</div>`).join('');
+  document.getElementById('water-count').textContent = waterCount;
+}
+
+function setWater(i) {
+  waterCount = i < waterCount ? i : i+1;
+  save(); renderWater();
+}
+
+// ─── CALORIES ──────────────────────────────────────────────────────────────
+function renderCals() {
+  const tot = foodLog.reduce((s,e)=>s+e.calories,0);
+  const prot = foodLog.reduce((s,e)=>s+(e.protein||0),0);
+  const carbs = foodLog.reduce((s,e)=>s+(e.carbs||0),0);
+  const fat = foodLog.reduce((s,e)=>s+(e.fat||0),0);
+  const pct = Math.min((tot/GOAL_CALS)*100,100);
+
+  document.getElementById('cal-display').textContent = tot.toLocaleString();
+  document.getElementById('cal-display').style.color = tot > GOAL_CALS ? '#f87171' : '#e8ff47';
+  document.getElementById('cal-bar').style.width = pct + '%';
+  document.getElementById('cal-bar').style.background = tot > GOAL_CALS ? '#f87171' : '#e8ff47';
+  document.getElementById('p-protein').textContent = Math.round(prot) + 'g';
+  document.getElementById('p-carbs').textContent = Math.round(carbs) + 'g';
+  document.getElementById('p-fat').textContent = Math.round(fat) + 'g';
+
+  const wrap = document.getElementById('food-log-wrap');
+  if (!foodLog.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  wrap.innerHTML = foodLog.map((e,i) => `
+    <div class="food-row">
+      <div style="flex:1;font-size:13px;">${e.name}</div>
+      <div class="mono" style="font-size:12px;color:var(--accent);">${e.calories} kcal</div>
+      <button class="del-btn" onclick="delFood(${i})">×</button>
+    </div>`).join('');
+}
+
+function delFood(i) { foodLog.splice(i,1); save(); renderCals(); }
+
+async function logFood() {
+  const inp = document.getElementById('food-in');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const btn = document.getElementById('log-btn');
+  btn.disabled = true; btn.textContent = '...';
+  const res = document.getElementById('ai-result');
+  res.className = 'ai-result show';
+  document.getElementById('ai-result-body').innerHTML = '<span style="color:var(--muted)">Analyzing…</span>';
+  document.getElementById('add-entry-btn').style.display = 'none';
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:
+        `Nutrition expert. User ate: "${txt}". Respond ONLY with JSON no markdown:\n{"name":"short name","calories":number,"protein":number,"carbs":number,"fat":number,"summary":"one sentence"}`
+      }]})
+    });
+    const data = await r.json();
+    const p = JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    pending = p;
+    document.getElementById('ai-result-body').innerHTML =
+      `<strong>${p.name}</strong> — ${p.calories} kcal<br>
+       <span style="color:var(--accent)">P:${p.protein}g</span> &nbsp;
+       <span style="color:var(--orange)">C:${p.carbs}g</span> &nbsp;
+       <span style="color:var(--purple)">F:${p.fat}g</span><br>
+       <span style="font-size:12px;color:var(--muted);margin-top:4px;display:block">${p.summary}</span>`;
+    document.getElementById('add-entry-btn').style.display = 'block';
+    inp.value = '';
+  } catch(e) {
+    document.getElementById('ai-result-body').textContent = 'Could not analyze — try rephrasing.';
+  }
+  btn.disabled = false; btn.textContent = 'Log';
+}
+
+async function handlePhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const prev = document.getElementById('photo-prev');
+    prev.src = ev.target.result; prev.style.display = 'block';
+    const base64 = ev.target.result.split(',')[1];
+    const btn = document.getElementById('log-btn');
+    btn.disabled = true; btn.textContent = '...';
+    const res = document.getElementById('ai-result');
+    res.className = 'ai-result show';
+    document.getElementById('ai-result-body').innerHTML = '<span style="color:var(--muted)">Analyzing photo…</span>';
+    document.getElementById('add-entry-btn').style.display = 'none';
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:file.type,data:base64}},
+          {type:'text',text:'Nutrition expert analyzing meal photo. Respond ONLY with JSON no markdown:\n{"name":"short name","calories":number,"protein":number,"carbs":number,"fat":number,"summary":"one sentence"}'}
+        ]}]})
+      });
+      const data = await r.json();
+      const p = JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+      pending = p;
+      document.getElementById('ai-result-body').innerHTML =
+        `<strong>${p.name}</strong> — ${p.calories} kcal<br>
+         <span style="color:var(--accent)">P:${p.protein}g</span> &nbsp;
+         <span style="color:var(--orange)">C:${p.carbs}g</span> &nbsp;
+         <span style="color:var(--purple)">F:${p.fat}g</span><br>
+         <span style="font-size:12px;color:var(--muted);margin-top:4px;display:block">${p.summary}</span>`;
+      document.getElementById('add-entry-btn').style.display = 'block';
+    } catch(err) {
+      document.getElementById('ai-result-body').textContent = 'Could not analyze photo.';
+    }
+    btn.disabled = false; btn.textContent = 'Log';
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function addEntry() {
+  if (!pending) return;
+  foodLog.push(pending); pending = null;
+  save(); renderCals();
+  document.getElementById('ai-result').className = 'ai-result';
+  document.getElementById('photo-prev').style.display = 'none';
+}
+
+// ─── CHECKLIST ─────────────────────────────────────────────────────────────
+function renderChecklist() {
+  const now = new Date();
+  document.getElementById('check-date-label').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+  // Routine
+  const rl = document.getElementById('routine-list');
+  rl.innerHTML = ROUTINE.map((r,i) => `
+    <div class="check-row">
+      <div class="routine-dot" style="background:${r.color}"></div>
+      <div style="flex:1;">
+        <div class="${'item-name'+(checked.has(r.id)?' done':'')}">${r.emoji} ${r.t}</div>
+      </div>
+      <button class="check-btn${checked.has(r.id)?' done':''}" onclick="toggleCheck('${r.id}')" >✓</button>
+    </div>`).join('');
+
+  // Meals
+  const ml = document.getElementById('meal-list');
+  ml.innerHTML = MEALS.map(m => `
+    <div class="meal-header">
+      <div class="meal-title" style="color:${m.color}">${m.emoji} ${m.label.toUpperCase()}</div>
+      <div class="meal-time">${m.time}</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-body" style="border-left-color:${m.color}">
+        ${m.items.map((it,i) => `
+          <div class="check-row">
+            <div style="flex:1;">
+              <div class="${'item-name'+(checked.has(it.id)?' done':'')}">${it.t}</div>
+              ${it.p>0?`<div class="item-sub">${it.p}g protein · ${it.c} cal</div>`:''}
+            </div>
+            <button class="check-btn${checked.has(it.id)?' done':''}" onclick="toggleCheck('${it.id}')">✓</button>
+          </div>`).join('')}
+      </div>
+      <div class="meal-note">${m.note}</div>
+    </div>`).join('');
+
+  updateCheckProgress();
+}
+
+function toggleCheck(id) {
+  checked.has(id) ? checked.delete(id) : checked.add(id);
+  save(); renderChecklist();
+}
+
+function updateCheckProgress() {
+  const allItems = [...ROUTINE.map(r=>r.id), ...MEALS.flatMap(m=>m.items.map(i=>i.id))];
+  const done = allItems.filter(id=>checked.has(id)).length;
+  const pct = Math.round((done/allItems.length)*100);
+  document.getElementById('check-progress-label').textContent = `${done} / ${allItems.length} items done`;
+  document.getElementById('check-bar').style.width = pct+'%';
+
+  const mealItems = MEALS.flatMap(m=>m.items);
+  const prot = mealItems.filter(it=>checked.has(it.id)).reduce((s,it)=>s+it.p,0);
+  const protEl = document.getElementById('check-protein-label');
+  protEl.textContent = `${prot}g protein`;
+  protEl.style.color = prot >= GOAL_PROTEIN ? '#4ade80' : '#e8ff47';
+}
+
+function resetChecklist() {
+  if (!confirm('Reset today\'s checklist?')) return;
+  ROUTINE.forEach(r=>checked.delete(r.id));
+  MEALS.forEach(m=>m.items.forEach(it=>checked.delete(it.id)));
+  save(); renderChecklist();
+}
+
+// ─── PLAN ──────────────────────────────────────────────────────────────────
+function renderPlan() {
+  document.getElementById('supps-list').innerHTML = SUPPS.map(s => `
+    <div class="card" style="margin-bottom:8px;border-left:3px solid ${s.color};padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div style="font-size:14px;font-weight:600;">${s.must?'★ ':''}${s.name}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.dose}</div>
+          <div style="font-size:12px;color:#888;margin-top:4px;line-height:1.5;">${s.note}</div>
+        </div>
+        <div style="font-size:10px;color:${s.must?'#e8ff47':'var(--muted)'};white-space:nowrap;padding-top:2px;">${s.must?'Must-have':'Optional'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+load();
+renderHome();
+renderPlan();
+</script>
+</body>
+</html>
